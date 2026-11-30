@@ -28,10 +28,23 @@
         </div>
         <form id="library-form" class="inline-form" data-testid="entity-form">
           <label class="sr-only" for="library-name">Название библиотеки</label>
-          <input id="library-name" name="name" type="text" placeholder="Название новой библиотеки" required maxlength="60" />
-          <button class="button button-primary" type="submit">Добавить библиотеку</button>
+          <input
+            id="library-name"
+            name="name"
+            type="text"
+            placeholder="Название новой библиотеки"
+            required
+            maxlength="60"
+          />
+          <button class="button button-primary" type="submit">
+            Добавить библиотеку
+          </button>
         </form>
-        <div id="library-tabs" class="library-tabs" data-testid="entity-list"></div>
+        <div
+          id="library-tabs"
+          class="library-tabs"
+          data-testid="entity-list"
+        ></div>
       </section>
 
       <section class="panel books-panel">
@@ -46,18 +59,63 @@
         <form id="book-form" class="book-form">
           <div class="form-title">Добавить книгу</div>
           <div class="form-grid">
-            <label>Название<input name="title" type="text" placeholder="Например, Мастер и Маргарита" required maxlength="100" /></label>
-            <label>Автор<input name="author" type="text" placeholder="Имя и фамилия автора" required maxlength="80" /></label>
-            <label>Год издания<input name="year" type="number" min="1" max="2100" placeholder="2024" required /></label>
-            <label>Жанр<input name="genre" type="text" placeholder="Роман, фантастика..." required maxlength="50" /></label>
+            <label
+              >Название<input
+                name="title"
+                type="text"
+                placeholder="Например, Мастер и Маргарита"
+                required
+                maxlength="100"
+            /></label>
+            <label
+              >Автор<input
+                name="author"
+                type="text"
+                placeholder="Имя и фамилия автора"
+                required
+                maxlength="80"
+            /></label>
+            <label
+              >Год издания<input
+                name="year"
+                type="number"
+                min="1"
+                max="2100"
+                placeholder="2024"
+                required
+            /></label>
+            <label
+              >Жанр<input
+                name="genre"
+                type="text"
+                placeholder="Роман, фантастика..."
+                required
+                maxlength="50"
+            /></label>
           </div>
-          <button class="button button-primary" type="submit">＋ Добавить книгу</button>
+          <button class="button button-primary" type="submit">
+            ＋ Добавить книгу
+          </button>
         </form>
 
         <div class="toolbar">
-          <label class="search-field"><span aria-hidden="true">⌕</span><input id="author-search" type="search" placeholder="Найти книги автора..." /></label>
-          <label class="filter-field">Жанр<select id="genre-filter"><option value="">Все жанры</option></select></label>
-          <label class="filter-field">Год<select id="year-filter"><option value="">Все годы</option></select></label>
+          <label class="search-field"
+            ><span aria-hidden="true">⌕</span
+            ><input
+              id="author-search"
+              type="search"
+              placeholder="Найти книги автора..."
+          /></label>
+          <label class="filter-field"
+            >Жанр<select id="genre-filter">
+              <option value="">Все жанры</option>
+            </select></label
+          >
+          <label class="filter-field"
+            >Год<select id="year-filter">
+              <option value="">Все годы</option>
+            </select></label
+          >
         </div>
         <div id="book-list" class="book-grid" aria-live="polite"></div>
         <div id="empty-state" class="empty-state" hidden>
@@ -68,11 +126,22 @@
       </section>
 
       <section class="stats-grid" aria-label="Статистика библиотеки">
-        <article class="stat-card"><span>Уникальные авторы</span><strong id="authors-stat">0</strong></article>
-        <article class="stat-card"><span>Жанры</span><strong id="genres-stat">0</strong></article>
-        <article class="stat-card"><span>Годы издания</span><strong id="years-stat">0</strong></article>
+        <article class="stat-card">
+          <span>Уникальные авторы</span><strong id="authors-stat">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Жанры</span><strong id="genres-stat">0</strong>
+        </article>
+        <article class="stat-card">
+          <span>Годы издания</span><strong id="years-stat">0</strong>
+        </article>
       </section>
-      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+      <p
+        id="status-message"
+        class="status-message"
+        role="status"
+        aria-live="polite"
+      ></p>
       <footer>Лабораторная работа №4 · Вариант 1</footer>
     </main>
     <script type="module" src="main.js"></script>

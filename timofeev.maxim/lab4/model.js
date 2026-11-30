@@ -1,11 +1,11 @@
 export class Library {
   constructor(name, books = []) {
     this.name = name;
-    this.books = books.map((book) => ({ ...book }));
+    this.books = books.map((book) => ({...book}));
   }
 
   addBook(book) {
-    this.books.push({ ...book });
+    this.books.push({...book});
   }
 
   removeBook(title) {
@@ -36,7 +36,11 @@ export function groupBooksByGenre(libraries) {
 }
 
 export function getUniqueAuthors(libraries) {
-  return [...new Set(libraries.flatMap((item) => item.books.map((book) => book.author)))];
+  return [
+    ...new Set(
+      libraries.flatMap((item) => item.books.map((book) => book.author)),
+    ),
+  ];
 }
 
 export function groupBooksByYear(libraries) {
@@ -53,12 +57,16 @@ export function groupBooksByYear(libraries) {
 }
 
 export function getUniqueYears(libraries) {
-  return [...new Set(libraries.flatMap((item) => item.books.map((book) => Number(book.year))))]
-    .sort((a, b) => a - b);
+  return [
+    ...new Set(
+      libraries.flatMap((item) => item.books.map((book) => Number(book.year))),
+    ),
+  ].sort((a, b) => a - b);
 }
 
 export function getBooksByAuthor(libraries, author) {
   const normalizedAuthor = author.trim().toLocaleLowerCase('ru');
-  return libraries.flatMap((item) => item.books)
+  return libraries
+    .flatMap((item) => item.books)
     .filter((book) => book.author.toLocaleLowerCase('ru') === normalizedAuthor);
 }

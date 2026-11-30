@@ -9,13 +9,33 @@ import {
 const STORAGE_KEY = 'lab4-variant1-libraries';
 const initialLibraries = [
   new Library('Классика', [
-    { title: 'Мастер и Маргарита', author: 'Михаил Булгаков', year: 1967, genre: 'Роман' },
-    { title: 'Преступление и наказание', author: 'Фёдор Достоевский', year: 1866, genre: 'Роман' },
-    { title: 'Собачье сердце', author: 'Михаил Булгаков', year: 1925, genre: 'Сатира' },
+    {
+      title: 'Мастер и Маргарита',
+      author: 'Михаил Булгаков',
+      year: 1967,
+      genre: 'Роман',
+    },
+    {
+      title: 'Преступление и наказание',
+      author: 'Фёдор Достоевский',
+      year: 1866,
+      genre: 'Роман',
+    },
+    {
+      title: 'Собачье сердце',
+      author: 'Михаил Булгаков',
+      year: 1925,
+      genre: 'Сатира',
+    },
   ]),
   new Library('Фантастика', [
-    { title: 'Дюна', author: 'Фрэнк Герберт', year: 1965, genre: 'Фантастика' },
-    { title: '451 градус по Фаренгейту', author: 'Рэй Брэдбери', year: 1953, genre: 'Антиутопия' },
+    {title: 'Дюна', author: 'Фрэнк Герберт', year: 1965, genre: 'Фантастика'},
+    {
+      title: '451 градус по Фаренгейту',
+      author: 'Рэй Брэдбери',
+      year: 1953,
+      genre: 'Антиутопия',
+    },
   ]),
 ];
 
@@ -62,9 +82,17 @@ function saveLibraries() {
 }
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (symbol) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
-  })[symbol]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (symbol) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;',
+      })[symbol],
+  );
 }
 
 function delay(operation) {
@@ -75,30 +103,43 @@ function showStatus(message) {
   elements.status.textContent = message;
   elements.status.classList.add('visible');
   clearTimeout(showStatus.timer);
-  showStatus.timer = setTimeout(() => elements.status.classList.remove('visible'), 2600);
+  showStatus.timer = setTimeout(
+    () => elements.status.classList.remove('visible'),
+    2600,
+  );
 }
 
 function renderLibraryTabs() {
   elements.libraryCount.textContent = libraries.length;
-  elements.libraryTabs.innerHTML = libraries.map((item, index) => `
+  elements.libraryTabs.innerHTML = libraries
+    .map(
+      (item, index) => `
     <div class="library-tab-wrap" data-testid="entity-item">
       <button class="library-tab ${index === activeLibraryIndex ? 'active' : ''}" data-library-index="${index}" type="button">
         <span>${escapeHtml(item.name)}</span><small>${item.booksCount}</small>
       </button>
       <button class="remove-library" data-testid="delete-entity" data-remove-library="${index}" type="button" aria-label="Удалить библиотеку ${escapeHtml(item.name)}" title="Удалить библиотеку">×</button>
     </div>
-  `).join('');
+  `,
+    )
+    .join('');
 }
 
 function renderFilters() {
   const currentGenre = elements.genreFilter.value;
   const currentYear = elements.yearFilter.value;
-  const genres = [...groupBooksByGenre(libraries).keys()].sort((a, b) => a.localeCompare(b, 'ru'));
+  const genres = [...groupBooksByGenre(libraries).keys()].sort((a, b) =>
+    a.localeCompare(b, 'ru'),
+  );
   const years = getUniqueYears(libraries);
   elements.genreFilter.innerHTML = `<option value="">Все жанры</option>${genres.map((genre) => `<option value="${escapeHtml(genre)}">${escapeHtml(genre)}</option>`).join('')}`;
   elements.yearFilter.innerHTML = `<option value="">Все годы</option>${years.map((year) => `<option value="${year}">${year}</option>`).join('')}`;
-  elements.genreFilter.value = genres.includes(currentGenre) ? currentGenre : '';
-  elements.yearFilter.value = years.includes(Number(currentYear)) ? currentYear : '';
+  elements.genreFilter.value = genres.includes(currentGenre)
+    ? currentGenre
+    : '';
+  elements.yearFilter.value = years.includes(Number(currentYear))
+    ? currentYear
+    : '';
 }
 
 function renderBooks() {
@@ -108,8 +149,10 @@ function renderBooks() {
     elements.bookCount.textContent = '0 книг';
     elements.bookList.innerHTML = '';
     elements.emptyState.hidden = false;
-    elements.emptyState.querySelector('h3').textContent = 'Создайте первую библиотеку';
-    elements.emptyState.querySelector('p').textContent = 'После этого в неё можно будет добавлять книги.';
+    elements.emptyState.querySelector('h3').textContent =
+      'Создайте первую библиотеку';
+    elements.emptyState.querySelector('p').textContent =
+      'После этого в неё можно будет добавлять книги.';
     return;
   }
 
@@ -118,13 +161,16 @@ function renderBooks() {
   const query = elements.authorSearch.value.trim().toLocaleLowerCase('ru');
   const genre = elements.genreFilter.value;
   const year = elements.yearFilter.value;
-  const visibleBooks = activeLibrary.books.filter((book) =>
-    book.author.toLocaleLowerCase('ru').includes(query)
-    && (!genre || book.genre === genre)
-    && (!year || Number(book.year) === Number(year))
+  const visibleBooks = activeLibrary.books.filter(
+    (book) =>
+      book.author.toLocaleLowerCase('ru').includes(query) &&
+      (!genre || book.genre === genre) &&
+      (!year || Number(book.year) === Number(year)),
   );
 
-  elements.bookList.innerHTML = visibleBooks.map((book) => `
+  elements.bookList.innerHTML = visibleBooks
+    .map(
+      (book) => `
     <article class="book-card">
       <div class="book-cover" data-genre="${escapeHtml(book.genre)}">
         <span class="cover-top">BOOK COLLECTION</span>
@@ -140,12 +186,20 @@ function renderBooks() {
         <button class="button button-danger button-small" type="button" data-remove-book="${escapeHtml(book.title)}">Удалить книгу</button>
       </div>
     </article>
-  `).join('');
+  `,
+    )
+    .join('');
 
   elements.emptyState.hidden = visibleBooks.length > 0;
   if (!visibleBooks.length) {
-    elements.emptyState.querySelector('h3').textContent = activeLibrary.books.length ? 'Ничего не найдено' : 'В этой библиотеке пока нет книг';
-    elements.emptyState.querySelector('p').textContent = activeLibrary.books.length ? 'Измените параметры поиска или фильтры.' : 'Добавьте первую книгу с помощью формы выше.';
+    elements.emptyState.querySelector('h3').textContent = activeLibrary.books
+      .length
+      ? 'Ничего не найдено'
+      : 'В этой библиотеке пока нет книг';
+    elements.emptyState.querySelector('p').textContent = activeLibrary.books
+      .length
+      ? 'Измените параметры поиска или фильтры.'
+      : 'Добавьте первую книгу с помощью формы выше.';
   }
 }
 
@@ -171,7 +225,8 @@ function renderStats() {
   elements.yearsStat.textContent = years.length;
   elements.authorsStat.title = authors.join(', ') || 'Нет авторов';
   elements.genresStat.title = [...genres.keys()].join(', ') || 'Нет жанров';
-  elements.yearsStat.title = [...byYear.keys()].sort((a, b) => a - b).join(', ') || 'Нет годов';
+  elements.yearsStat.title =
+    [...byYear.keys()].sort((a, b) => a - b).join(', ') || 'Нет годов';
 }
 
 function render() {
@@ -188,7 +243,12 @@ elements.libraryForm.addEventListener('submit', async (event) => {
   if (!name) {
     return;
   }
-  if (libraries.some((item) => item.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
+  if (
+    libraries.some(
+      (item) =>
+        item.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'),
+    )
+  ) {
     showStatus('Библиотека с таким названием уже существует.');
     return;
   }
@@ -221,7 +281,10 @@ elements.libraryTabs.addEventListener('click', async (event) => {
       return;
     }
     await delay(() => libraries.splice(index, 1));
-    activeLibraryIndex = Math.max(0, Math.min(activeLibraryIndex, libraries.length - 1));
+    activeLibraryIndex = Math.max(
+      0,
+      Math.min(activeLibraryIndex, libraries.length - 1),
+    );
     render();
     showStatus('Библиотека удалена.');
   }
@@ -241,11 +304,24 @@ elements.bookForm.addEventListener('submit', async (event) => {
     year: Number(formData.get('year')),
     genre: String(formData.get('genre')).trim(),
   };
-  if (!book.title || !book.author || !book.genre || !Number.isInteger(book.year) || book.year < 1 || book.year > 2100) {
+  if (
+    !book.title ||
+    !book.author ||
+    !book.genre ||
+    !Number.isInteger(book.year) ||
+    book.year < 1 ||
+    book.year > 2100
+  ) {
     showStatus('Проверьте заполнение полей книги.');
     return;
   }
-  if (activeLibrary.books.some((item) => item.title.toLocaleLowerCase('ru') === book.title.toLocaleLowerCase('ru'))) {
+  if (
+    activeLibrary.books.some(
+      (item) =>
+        item.title.toLocaleLowerCase('ru') ===
+        book.title.toLocaleLowerCase('ru'),
+    )
+  ) {
     showStatus('Книга с таким названием уже есть в этой библиотеке.');
     return;
   }
