@@ -1,26 +1,25 @@
 import {
-  library,
+  Library,
   groupBooksByGenre,
   getUniqueAuthors,
   groupBooksByYear,
   getUniqueYears,
-  getBooksByAuthor,
 } from './model.js';
 
 const STORAGE_KEY = 'lab4-variant1-libraries';
 const initialLibraries = [
-  new library('Классика', [
+  new Library('Классика', [
     { title: 'Мастер и Маргарита', author: 'Михаил Булгаков', year: 1967, genre: 'Роман' },
     { title: 'Преступление и наказание', author: 'Фёдор Достоевский', year: 1866, genre: 'Роман' },
     { title: 'Собачье сердце', author: 'Михаил Булгаков', year: 1925, genre: 'Сатира' },
   ]),
-  new library('Фантастика', [
+  new Library('Фантастика', [
     { title: 'Дюна', author: 'Фрэнк Герберт', year: 1965, genre: 'Фантастика' },
     { title: '451 градус по Фаренгейту', author: 'Рэй Брэдбери', year: 1953, genre: 'Антиутопия' },
   ]),
 ];
 
-let libraries = loadLibraries();
+const libraries = loadLibraries();
 let activeLibraryIndex = 0;
 
 const elements = {
@@ -45,17 +44,21 @@ const elements = {
 function loadLibraries() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved) && saved.length) {
-      return saved.map((item) => new library(item.name, item.books || []));
+    if (Array.isArray(saved)) {
+      return saved.map((item) => new Library(item.name, item.books || []));
     }
-  } catch (error) {
-    console.warn('Не удалось прочитать сохранённые библиотеки:', error);
+  } catch {
+    return initialLibraries;
   }
   return initialLibraries;
 }
 
 function saveLibraries() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(libraries));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(libraries));
+  } catch {
+    showStatus('Не удалось сохранить изменения в браузере.');
+  }
 }
 
 function escapeHtml(value) {
@@ -75,18 +78,14 @@ function showStatus(message) {
   showStatus.timer = setTimeout(() => elements.status.classList.remove('visible'), 2600);
 }
 
-function getAllBooks() {
-  return libraries.flatMap((item) => item.books);
-}
-
 function renderLibraryTabs() {
   elements.libraryCount.textContent = libraries.length;
   elements.libraryTabs.innerHTML = libraries.map((item, index) => `
-    <div class="library-tab-wrap">
+    <div class="library-tab-wrap" data-testid="entity-item">
       <button class="library-tab ${index === activeLibraryIndex ? 'active' : ''}" data-library-index="${index}" type="button">
         <span>${escapeHtml(item.name)}</span><small>${item.booksCount}</small>
       </button>
-      <button class="remove-library" data-remove-library="${index}" type="button" aria-label="Удалить библиотеку ${escapeHtml(item.name)}" title="Удалить библиотеку">×</button>
+      <button class="remove-library" data-testid="delete-entity" data-remove-library="${index}" type="button" aria-label="Удалить библиотеку ${escapeHtml(item.name)}" title="Удалить библиотеку">×</button>
     </div>
   `).join('');
 }
@@ -96,8 +95,8 @@ function renderFilters() {
   const currentYear = elements.yearFilter.value;
   const genres = [...groupBooksByGenre(libraries).keys()].sort((a, b) => a.localeCompare(b, 'ru'));
   const years = getUniqueYears(libraries);
-  elements.genreFilter.innerHTML = '<option value="">Все жанры</option>' + genres.map((genre) => `<option value="${escapeHtml(genre)}">${escapeHtml(genre)}</option>`).join('');
-  elements.yearFilter.innerHTML = '<option value="">Все годы</option>' + years.map((year) => `<option value="${year}">${year}</option>`).join('');
+  elements.genreFilter.innerHTML = `<option value="">Все жанры</option>${genres.map((genre) => `<option value="${escapeHtml(genre)}">${escapeHtml(genre)}</option>`).join('')}`;
+  elements.yearFilter.innerHTML = `<option value="">Все годы</option>${years.map((year) => `<option value="${year}">${year}</option>`).join('')}`;
   elements.genreFilter.value = genres.includes(currentGenre) ? currentGenre : '';
   elements.yearFilter.value = years.includes(Number(currentYear)) ? currentYear : '';
 }
@@ -153,8 +152,12 @@ function renderBooks() {
 function pluralize(number, one, few, many) {
   const mod10 = number % 10;
   const mod100 = number % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  if (mod10 === 1 && mod100 !== 11) {
+    return one;
+  }
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return few;
+  }
   return many;
 }
 
@@ -182,7 +185,9 @@ function render() {
 elements.libraryForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const name = elements.libraryName.value.trim();
-  if (!name) return;
+  if (!name) {
+    return;
+  }
   if (libraries.some((item) => item.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
     showStatus('Библиотека с таким названием уже существует.');
     return;
@@ -190,7 +195,7 @@ elements.libraryForm.addEventListener('submit', async (event) => {
   const button = elements.libraryForm.querySelector('button');
   button.disabled = true;
   await delay(() => {
-    libraries.push(new library(name));
+    libraries.push(new Library(name));
     activeLibraryIndex = libraries.length - 1;
   });
   elements.libraryName.value = '';
@@ -212,7 +217,9 @@ elements.libraryTabs.addEventListener('click', async (event) => {
   if (remove) {
     const index = Number(remove.dataset.removeLibrary);
     const removedName = libraries[index]?.name;
-    if (!removedName || !confirm(`Удалить библиотеку «${removedName}» вместе со всеми её книгами?`)) return;
+    if (!removedName) {
+      return;
+    }
     await delay(() => libraries.splice(index, 1));
     activeLibraryIndex = Math.max(0, Math.min(activeLibraryIndex, libraries.length - 1));
     render();
@@ -253,7 +260,9 @@ elements.bookForm.addEventListener('submit', async (event) => {
 
 elements.bookList.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-remove-book]');
-  if (!button) return;
+  if (!button) {
+    return;
+  }
   const activeLibrary = libraries[activeLibraryIndex];
   const title = button.dataset.removeBook;
   button.disabled = true;

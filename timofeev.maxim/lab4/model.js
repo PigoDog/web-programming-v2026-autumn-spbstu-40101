@@ -1,4 +1,4 @@
-export class library {
+export class Library {
   constructor(name, books = []) {
     this.name = name;
     this.books = books.map((book) => ({ ...book }));
@@ -10,7 +10,9 @@ export class library {
 
   removeBook(title) {
     const index = this.books.findIndex((book) => book.title === title);
-    if (index === -1) return false;
+    if (index === -1) {
+      return false;
+    }
     this.books.splice(index, 1);
     return true;
   }
@@ -24,7 +26,9 @@ export function groupBooksByGenre(libraries) {
   const result = new Map();
   for (const item of libraries) {
     for (const book of item.books) {
-      if (!result.has(book.genre)) result.set(book.genre, []);
+      if (!result.has(book.genre)) {
+        result.set(book.genre, []);
+      }
       result.get(book.genre).push(book);
     }
   }
@@ -39,7 +43,9 @@ export function groupBooksByYear(libraries) {
   const result = new Map();
   for (const item of libraries) {
     for (const book of item.books) {
-      if (!result.has(Number(book.year))) result.set(Number(book.year), []);
+      if (!result.has(Number(book.year))) {
+        result.set(Number(book.year), []);
+      }
       result.get(Number(book.year)).push(book);
     }
   }

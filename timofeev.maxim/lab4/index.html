@@ -26,12 +26,12 @@
           </div>
           <span id="library-count" class="count-badge">0</span>
         </div>
-        <form id="library-form" class="inline-form">
+        <form id="library-form" class="inline-form" data-testid="entity-form">
           <label class="sr-only" for="library-name">Название библиотеки</label>
           <input id="library-name" name="name" type="text" placeholder="Название новой библиотеки" required maxlength="60" />
           <button class="button button-primary" type="submit">Добавить библиотеку</button>
         </form>
-        <div id="library-tabs" class="library-tabs" aria-label="Выбор библиотеки"></div>
+        <div id="library-tabs" class="library-tabs" data-testid="entity-list"></div>
       </section>
 
       <section class="panel books-panel">
