@@ -114,7 +114,7 @@ function renderLibraryTabs() {
   elements.libraryTabs.innerHTML = libraries
     .map(
       (item, index) => `
-    <div class="library-tab-wrap" data-testid="entity-item">
+    <div class="library-tab-wrap" data-testid="entity-card">
       <button class="library-tab ${index === activeLibraryIndex ? 'active' : ''}" data-library-index="${index}" type="button">
         <span>${escapeHtml(item.name)}</span><small>${item.booksCount}</small>
       </button>

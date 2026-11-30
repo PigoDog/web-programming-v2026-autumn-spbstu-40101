@@ -64,9 +64,10 @@ export function getUniqueYears(libraries) {
   ].sort((a, b) => a - b);
 }
 
-export function getBooksByAuthor(libraries, author) {
+export function findBooksByAuthor(libraries, author) {
   const normalizedAuthor = author.trim().toLocaleLowerCase('ru');
-  return libraries
-    .flatMap((item) => item.books)
+  return libraries.flatMap((item) => item.books)
     .filter((book) => book.author.toLocaleLowerCase('ru') === normalizedAuthor);
 }
+
+export { findBooksByAuthor as getBooksByAuthor };
